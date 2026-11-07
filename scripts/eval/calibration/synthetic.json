@@ -1,0 +1,10 @@
+{
+  "suite": "synthetic",
+  "c_suite": 0.989190,
+  "source": "slip_analysis/method_b_centroid_tracking/results_blender_controlled_c_slip_full/summary.json",
+  "notes": "weighted_C_omega_required = 0.989190 from Blender controlled-c-slip GT renders (n_sims = 3). mean_abs_bias_raw_or_cal = 0.019384, mean_mae_cal = 0.048620. The estimator's raw ratio is multiplied by 1/C_omega before inversion (so omega_c_calibrated = omega_c_raw / 0.989190).",
+  "C_omega": 0.989190,
+  "n_sims": 3,
+  "mean_abs_bias_raw_or_cal": 0.019384,
+  "mean_mae_cal": 0.048620
+}

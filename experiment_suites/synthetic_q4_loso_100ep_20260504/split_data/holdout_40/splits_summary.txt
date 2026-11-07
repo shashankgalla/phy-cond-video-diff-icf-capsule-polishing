@@ -1,0 +1,18 @@
+======================================================================
+  Dataset splits (mode=temporal)
+======================================================================
+  Total clips                    : 540
+  Holdout RPM (all -> test)      : 40.0
+  Holdout clips in test          : 135
+  Non-holdout split ratio        : train=0.80, val=0.20, test=0.00
+  Train clips                    : 330
+  Val clips                      : 75
+  Test clips (including holdout) : 135
+----------------------------------------------------------------------
+      RPM      Surface    Train      Val     Test
+      ---      -------    -----      ---     ----
+       10 synthetic_c_slip      110       25        0
+       20 synthetic_c_slip      110       25        0
+       30 synthetic_c_slip      110       25        0
+       40 synthetic_c_slip        0        0      135
+======================================================================

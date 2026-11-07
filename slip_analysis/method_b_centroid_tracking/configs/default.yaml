@@ -1,0 +1,83 @@
+# Default Configuration for Uncertainty-Aware Tracking
+
+# Model Configuration
+model:
+  path: "best.pt"  # Path to YOLO model (custom-trained model)
+  device: "cuda:0"    # Device to use (changed from cuda:1 to cuda:0 to match typical setup)
+  conf_threshold: 0.25  # Confidence threshold for detections
+
+# Training Configuration (optional - for train.py)
+training:
+  enabled: false  # Set to true to enable training
+  dataset_dir: "data"  # Path to dataset directory
+  model_size: "yolo11n.pt"  # Base model to start from
+  epochs: 50
+  batch_size: 16
+  img_size: 640
+  patience: 10  # Early stopping patience
+  save_period: 10  # Save checkpoint every N epochs
+  class_names: null  # null for auto-detect, or list of class names
+  output_dir: "./"  # Directory to save trained models
+
+# Detection Configuration
+detection:
+  conf_threshold: 0.25
+
+# Uncertainty Configuration
+uncertainty:
+  method: "tta"  # Options: "tta", "heuristic", "ensemble"
+  n_augmentations: 4  # CRITICAL: Must match notebook (was 5)
+  aug_types: ['original', 'flip_h', 'brightness', 'contrast']  # TTA augmentation types (4 types)
+
+# Tracking Configuration
+tracking:
+  track_thresh: 0.3  # CRITICAL: Must match notebook (was 0.5)
+  high_thresh: 0.4   # CRITICAL: Must match notebook (was 0.6)
+  match_thresh: 0.3  # CRITICAL: Must match notebook (was 0.7)
+  low_thresh: 0.1    # Matches notebook
+  track_buffer: 50   # CRITICAL: Must match notebook (was 30)
+  association_method: "mahalanobis_iou"  # Options: "iou", "mahalanobis_iou", "mahalanobis"
+  # Association cost weights (matching research specification)
+  iou_weight: 0.9    # λ_IoU = 0.9 (90% weight for IoU)
+  mahal_weight: 0.1  # λ_M = 0.1 (10% weight for Mahalanobis distance)
+
+# Velocity Configuration
+velocity:
+  fps: 100  # CRITICAL: Must match notebook (was 30)
+  # Offline orbit calibration in SOURCE-FRAME pixels. Generated videos are
+  # resized to 496x48, so eval scripts scale these x coordinates by
+  # generated_width / source_width before applying theta = arccos((x-x_c)/R).
+  source_width: 2040
+  source_height: 204
+  x_min: 121  # CRITICAL: Must match notebook (was 104)
+  x_max: 1937  # CRITICAL: Must match notebook (was 1294)
+  scale: 0.012  # mm/pixel (2.1/175) - CRITICAL: Must match notebook (was 0.0233)
+  min_track_length: 10
+  with_uncertainty: true
+  propagation_method: "enhanced"  # Options: "comprehensive", "first_order", "corrected", "monte_carlo", "enhanced" (matching notebook)
+  monte_carlo_samples: 1000  # Number of samples for Monte Carlo method
+  singularity_threshold: 0.95  # |cos(θ)| threshold for switching to Monte Carlo
+
+# Video Configuration — source polishing videos
+video:
+  fps: 100
+  videos_dir: "dataset/baseline_expts"
+  rpm_mapping:
+    base_v_groove_rpm_21: 21
+    base_v_groove_rpm_48: 48
+    base_v_groove_rpm_78: 78
+    base_v_groove_rpm_108: 108
+
+# Lee et al. (2006) Kinematics — slip at C only
+kinematics:
+  R_g: 10.0e-3        # groove radius (m) = 1 cm
+  R_b: 1.05e-3        # ball radius (m)  = 1.05 mm
+  theta_deg: 45     # V-groove half-angle (degrees)
+  default_slip: 0.95  # documented prior (glued-shell / pure-sliding); NOT used — calibration is disabled, C_omega = 1
+
+# Output Configuration
+output:
+  base_dir: "results"
+  save_video: false   # Skip annotated video for slip analysis
+  save_plots: true
+  save_data: true

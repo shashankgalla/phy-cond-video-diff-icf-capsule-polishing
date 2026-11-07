@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+SUITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd "${SUITE_DIR}/../.." && pwd)"
+
+export CUDA_VISIBLE_DEVICES=0
+export NUM_GPUS=1
+export TRAIN_FRAC=0.80
+export VAL_FRAC=0.20
+export TEST_FRAC=0.00
+export EVAL_NUM_CLIPS=all
+export SLIP_SWEEP_N_SCENES=8
+export SLIP_SWEEP_RPMS="10,20,30,40"
+export SLIP_SWEEP_SLIPS="0.92,0.94,0.96,0.98"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export WANDB_MODE=offline
+
+mkdir -p "${SUITE_DIR}/links/checkpoints" \
+         "${SUITE_DIR}/links/eval_results" \
+         "${SUITE_DIR}/links/training_logs" \
+         "${SUITE_DIR}/links/split_data" \
+         "${SUITE_DIR}/summaries" \
+         "${SUITE_DIR}/split_data"
+
+link_outputs() {
+  local expt="$1"
+  local holdout="$2"
+  ln -sfn "${PROJECT_ROOT}/checkpoints/${expt}" \
+    "${SUITE_DIR}/links/checkpoints/${expt}"
+  ln -sfn "${PROJECT_ROOT}/eval_results/${expt}" \
+    "${SUITE_DIR}/links/eval_results/${expt}"
+  ln -sfn "${PROJECT_ROOT}/training_${expt}.log" \
+    "${SUITE_DIR}/links/training_logs/training_${expt}.log"
+  ln -sfn "${SUITE_DIR}/split_data/holdout_${holdout}" \
+    "${SUITE_DIR}/links/split_data/holdout_${holdout}"
+}
+
+prepare_fold_metadata() {
+  local holdout="$1"
+  local fold_dir="${SUITE_DIR}/split_data/holdout_${holdout}"
+  mkdir -p "${fold_dir}"
+  cp "${PROJECT_ROOT}/data/metadata.csv" "${fold_dir}/metadata.csv"
+  echo "${fold_dir}/metadata.csv"
+}
+
+run_job() {
+  local holdout="$1"
+  local expt="$2"
+  local fold_meta
+  fold_meta="$(prepare_fold_metadata "${holdout}")"
+
+  if [[ -d "${PROJECT_ROOT}/checkpoints/${expt}/final" && "${ALLOW_EXISTING:-0}" != "1" ]]; then
+    echo "[abort] ${expt} already has checkpoints/${expt}/final. Set ALLOW_EXISTING=1 to rerun."
+    exit 2
+  fi
+
+  echo "============================================================"
+  echo "  START ${expt}  holdout=${holdout}  gpu=${CUDA_VISIBLE_DEVICES}  $(date -Iseconds)"
+  echo "  fold metadata: ${fold_meta}"
+  echo "============================================================"
+
+  METADATA_CSV="${fold_meta}" HOLDOUT_RPM="${holdout}" \
+  bash "${PROJECT_ROOT}/scripts/run_expt.sh" "${expt}" \
+    --epochs 100 \
+    --batch_size 4 \
+    --grad_accum 3 \
+    --lr 1e-4 \
+    --lr_physics_mlp 5e-4 \
+    --lora_rank 32 \
+    --lora_alpha 32 \
+    --lambda_temporal 0.08 \
+    --lambda_dynamics 0.05 \
+    --lambda_ratio 0.10 \
+    --ratio_loss_mode stratified \
+    --lambda_disentangle 0.01 \
+    --lambda_contrastive 0.01 \
+    --lambda_recon 1.0 \
+    --lambda_ssim 0.5 \
+    --physics_warmup_epoch 10 \
+    --physics_ramp_epochs 5 \
+    --conditioning_mode cross_attn \
+    --seed 42 \
+    --wandb_run_name "${expt}"
+
+  link_outputs "${expt}" "${holdout}"
+  echo "${expt}	${holdout}	PASS	$(date -Iseconds)" >> "${SUITE_DIR}/summaries/gpu0_status.tsv"
+}
+
+cd "${PROJECT_ROOT}"
+echo -e "experiment\tholdout_rpm\tstatus\tend_time" > "${SUITE_DIR}/summaries/gpu0_status.tsv"
+
+run_job 10 A1_loso_holdout10_100_strat_s42_gpu0
+run_job 20 A1_loso_holdout20_100_strat_s42_gpu0
+
+echo "GPU0 LOSO queue complete: $(date -Iseconds)"

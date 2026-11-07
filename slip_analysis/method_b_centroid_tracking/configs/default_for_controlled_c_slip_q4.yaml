@@ -1,0 +1,68 @@
+# Configuration for controlled C-slip videos resized to 480x48.
+#
+# Source full-size calibration was x=[160, 1760] on 1920-wide cropped frames.
+# At 1/4 width this becomes x=[40, 440]. The physical mm/px scale grows by 4x.
+
+model:
+  path: "yolo11n_q4_100img_best.pt"
+  device: "cuda:0"
+  conf_threshold: 0.25
+
+training:
+  enabled: false
+  dataset_dir: "data"
+  model_size: "yolo11n.pt"
+  epochs: 50
+  batch_size: 16
+  img_size: 640
+  patience: 10
+  save_period: 10
+  class_names: null
+  output_dir: "./"
+
+detection:
+  conf_threshold: 0.25
+
+uncertainty:
+  method: "tta"
+  n_augmentations: 4
+  aug_types: ['original', 'flip_h', 'brightness', 'contrast']
+
+tracking:
+  track_thresh: 0.3
+  high_thresh: 0.4
+  match_thresh: 0.3
+  low_thresh: 0.1
+  track_buffer: 50
+  association_method: "mahalanobis_iou"
+  iou_weight: 0.9
+  mahal_weight: 0.1
+
+velocity:
+  fps: 100
+  source_width: 480
+  x_min: 40
+  x_max: 440
+  scale: 1.584
+  min_track_length: 3
+  with_uncertainty: true
+  propagation_method: "enhanced"
+  monte_carlo_samples: 1000
+  singularity_threshold: 0.95
+
+kinematics:
+  R_g: 0.3168
+  R_b: 0.01
+  theta_deg: 45
+  default_slip: 0.95
+
+video:
+  path: "videos/test_1.mp4"
+  fps: 100
+
+output:
+  base_dir: "results"
+  experiment_name: null
+  save_video: true
+  save_plots: true
+  save_data: true

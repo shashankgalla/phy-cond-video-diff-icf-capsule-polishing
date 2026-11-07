@@ -1,0 +1,62 @@
+# Configuration for controlled C-slip Blender renders after preprocessing.
+#
+# The cropped frames are 1920x204 and keep the full x-axis from the original
+# Blender render.  GT shell centers sweep x=[160, 1760] px, so velocity
+# inversion must use center extrema, not bbox extrema.
+
+model:
+  path: "yolo11n_shells_best.pt"
+  device: "cuda:0"
+  conf_threshold: 0.25
+
+training:
+  enabled: false
+  dataset_dir: "data"
+  model_size: "yolo11n.pt"
+  epochs: 50
+  batch_size: 16
+  img_size: 640
+  patience: 10
+  save_period: 10
+  class_names: null
+  output_dir: "./"
+
+detection:
+  conf_threshold: 0.25
+
+uncertainty:
+  method: "tta"
+  n_augmentations: 4
+  aug_types: ['original', 'flip_h', 'brightness', 'contrast']
+
+tracking:
+  track_thresh: 0.3
+  high_thresh: 0.4
+  match_thresh: 0.3
+  low_thresh: 0.1
+  track_buffer: 50
+  association_method: "mahalanobis_iou"
+  iou_weight: 0.9
+  mahal_weight: 0.1
+
+velocity:
+  fps: 100
+  x_min: 160
+  x_max: 1760
+  scale: 0.396
+  min_track_length: 3
+  with_uncertainty: true
+  propagation_method: "enhanced"
+  monte_carlo_samples: 1000
+  singularity_threshold: 0.95
+
+video:
+  path: "videos/test_1.mp4"
+  fps: 100
+
+output:
+  base_dir: "results"
+  experiment_name: null
+  save_video: true
+  save_plots: true
+  save_data: true

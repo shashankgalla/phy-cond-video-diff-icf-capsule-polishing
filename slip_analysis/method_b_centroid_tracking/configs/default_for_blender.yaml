@@ -1,0 +1,68 @@
+# Default Configuration for Uncertainty-Aware Tracking
+
+# Model Configuration
+model:
+  path: "yolo11n_shells_best.pt"  # Path to YOLO model (custom-trained model)
+  device: "cuda:0"    # Device to use (changed from cuda:1 to cuda:0 to match typical setup)
+  conf_threshold: 0.25  # Confidence threshold for detections
+
+# Training Configuration (optional - for train.py)
+training:
+  enabled: false  # Set to true to enable training
+  dataset_dir: "data"  # Path to dataset directory
+  model_size: "yolo11n.pt"  # Base model to start from
+  epochs: 50
+  batch_size: 16
+  img_size: 640
+  patience: 10  # Early stopping patience
+  save_period: 10  # Save checkpoint every N epochs
+  class_names: null  # null for auto-detect, or list of class names
+  output_dir: "./"  # Directory to save trained models
+
+# Detection Configuration
+detection:
+  conf_threshold: 0.25
+
+# Uncertainty Configuration
+uncertainty:
+  method: "tta"  # Options: "tta", "heuristic", "ensemble"
+  n_augmentations: 4  # CRITICAL: Must match notebook (was 5)
+  aug_types: ['original', 'flip_h', 'brightness', 'contrast']  # TTA augmentation types (4 types)
+
+# Tracking Configuration
+tracking:
+  track_thresh: 0.3  # CRITICAL: Must match notebook (was 0.5)
+  high_thresh: 0.4   # CRITICAL: Must match notebook (was 0.6)
+  match_thresh: 0.3  # CRITICAL: Must match notebook (was 0.7)
+  low_thresh: 0.1    # Matches notebook
+  track_buffer: 50   # CRITICAL: Must match notebook (was 30)
+  association_method: "mahalanobis_iou"  # Options: "iou", "mahalanobis_iou", "mahalanobis"
+  # Association cost weights (matching research specification)
+  iou_weight: 0.9    # λ_IoU = 0.9 (90% weight for IoU)
+  mahal_weight: 0.1  # λ_M = 0.1 (10% weight for Mahalanobis distance)
+
+# Velocity Configuration
+velocity:
+  fps: 100  # CRITICAL: Must match notebook (was 30)
+  x_min: 127 # 322 # 127  # CRITICAL: Must match notebook (was 104)
+  x_max: 1798 # 1600 # 1798  # CRITICAL: Must match notebook (was 1294)
+  scale: 0.396 # 0.495 # 0.396  # mm/pixel (20/50.5) - CRITICAL: Must match notebook (was 0.0233)
+  min_track_length: 3
+  with_uncertainty: true
+  propagation_method: "enhanced"  # Options: "comprehensive", "first_order", "corrected", "monte_carlo", "enhanced" (matching notebook)
+  monte_carlo_samples: 1000  # Number of samples for Monte Carlo method
+  singularity_threshold: 0.95  # |cos(θ)| threshold for switching to Monte Carlo
+
+# Video Configuration
+video:
+  path: "videos/test_1.mp4"  # Update this to match your video path
+  fps: 100  # CRITICAL: Must match velocity fps (was 30)
+
+# Output Configuration
+output:
+  base_dir: "results"  # Base directory for all results
+  experiment_name: null  # null for timestamp, or specify custom name
+  save_video: true  # Save annotated video
+  save_plots: true  # Save per-track velocity plots
+  save_data: true   # Save CSV/Excel data files
+

@@ -1,0 +1,5 @@
+gpu	experiment	holdout_rpm	train_rpms	seed	epochs	batch_size	grad_accum	lambda_temporal	lambda_dynamics	lambda_ratio	ratio_loss_mode	split_policy
+0	A1_loso_holdout10_100_strat_s42_gpu0	10	20,30,40	42	100	4	3	0.08	0.05	0.10	stratified	holdout-only test; non-holdout train/val=0.80/0.20
+0	A1_loso_holdout20_100_strat_s42_gpu0	20	10,30,40	42	100	4	3	0.08	0.05	0.10	stratified	holdout-only test; non-holdout train/val=0.80/0.20
+1	A1_loso_holdout30_100_strat_s42_gpu1	30	10,20,40	42	100	4	3	0.08	0.05	0.10	stratified	holdout-only test; non-holdout train/val=0.80/0.20
+1	A1_loso_holdout40_100_strat_s42_gpu1	40	10,20,30	42	100	4	3	0.08	0.05	0.10	stratified	holdout-only test; non-holdout train/val=0.80/0.20

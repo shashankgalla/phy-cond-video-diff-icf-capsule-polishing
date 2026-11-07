@@ -1,0 +1,22 @@
+# CUDA builds: install PyTorch from https://pytorch.org/ for your CUDA version first, then:
+#   pip install -r requirements.txt
+torch>=2.1.0
+torchvision>=0.16.0
+numpy>=1.24.0
+pandas>=2.0.0
+opencv-python-headless>=4.8.0
+Pillow>=10.0.0
+PyYAML>=6.0
+tqdm>=4.66.0
+scipy>=1.11.0
+scikit-image>=0.22.0
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9
+accelerate>=0.25.0
+diffusers[torch]>=0.25.0
+transformers>=4.36.0
+peft>=0.7.0
+wandb>=0.16.0
+safetensors>=0.4.0
+ultralytics>=8.2.0
+einops>=0.7.0

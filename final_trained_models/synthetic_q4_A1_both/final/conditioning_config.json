@@ -1,0 +1,9 @@
+{
+  "conditioning_mode": "cross_attn",
+  "physics_encoding": "disentangled",
+  "sc_encoding": "fourier",
+  "num_frequencies_sc": 16,
+  "output_width": 480,
+  "output_height": 48,
+  "resize_factor": 1.0
+}

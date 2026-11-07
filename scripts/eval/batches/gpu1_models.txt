@@ -1,0 +1,23 @@
+# Models evaluated on CUDA_VISIBLE_DEVICES=1 (batch 2 of 2).
+# Lines starting with # are ignored.
+#
+# Already evaluated (round 1, 2026-05-04):
+#A5_eff_bs16
+#A5_eff_bs2
+#A5_eff_bs4
+#A5_eff_bs8
+#A6_K16
+#A6_K32
+#A6_K4
+#A6_K8
+#synthetic_q4_A1_both
+#synthetic_q4_A1_dyn_only
+#synthetic_q4_A1_none
+#synthetic_q4_A1_ratio_only
+#
+# Round 2 (2026-05-05): 9 new models split across GPUs.
+# GPU1 group: 2 synthetic LOSO holdouts + R1c/R1d
+synthetic_q4_A1_loso_holdout30_100_s42_gpu1
+synthetic_q4_A1_loso_holdout40_100_s42_gpu1
+R1c_film_longT
+R1d_phys_ft_longT_slipCFG

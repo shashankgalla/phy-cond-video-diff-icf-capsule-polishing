@@ -1,0 +1,18 @@
+======================================================================
+  Dataset splits (mode=temporal)
+======================================================================
+  Total clips                    : 604
+  Holdout RPM (all -> test)      : 30.0
+  Holdout clips in test          : 107
+  Non-holdout split ratio        : train=0.80, val=0.20, test=0.00
+  Train clips                    : 398
+  Val clips                      : 84
+  Test clips (including holdout) : 107
+----------------------------------------------------------------------
+      RPM      Surface    Train      Val     Test
+      ---      -------    -----      ---     ----
+       10     baseline      204       46        0
+       20     baseline      113       23        0
+       30     baseline        0        0      107
+       40     baseline       81       15        0
+======================================================================

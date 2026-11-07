@@ -1,0 +1,24 @@
+# Models evaluated on CUDA_VISIBLE_DEVICES=0 (batch 1 of 2).
+# Lines starting with # are ignored.
+#
+# Already evaluated (round 1, 2026-05-04):
+#A1_dyn_only_100_s42_gpu1
+#A1_loso_holdout10_100_strat_s42_gpu0
+#A1_loso_holdout20_100_strat_s42_gpu0
+#A1_loso_holdout30_100_strat_s42_gpu1
+#A1_loso_holdout40_100_strat_s42_gpu1
+#A1_none_100_s42_gpu1
+#A1_ratio_only_100_strat_s42_gpu1
+#A2_film
+#A2_raw_scalar
+#A3_joint
+#A3_phys_finetune
+#A3_pretrain
+#
+# Round 2 (2026-05-05): 9 new models split across GPUs.
+# GPU0 group: 2 synthetic LOSO holdouts + E0/R1a/R1b
+synthetic_q4_A1_loso_holdout10_100_s42_gpu0
+synthetic_q4_A1_loso_holdout20_100_s42_gpu0
+E0_longT_pretrain
+R1a_phys_ft_longT
+R1b_phys_ft_longT_widePrior

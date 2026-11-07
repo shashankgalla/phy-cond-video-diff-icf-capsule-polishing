@@ -1,0 +1,11 @@
+{
+  "suite": "real",
+  "c_suite": 1.0,
+  "source": "slip_analysis/method_b_centroid_tracking/results/calibration_summary.txt",
+  "notes": "C_omega = 1.000000 from offline calibration on real polishing videos at RPMs {21, 48, 78, 108}, S_C_ref = 0.95. Observed ratio mean = 0.958774, predicted ratio = 0.979289. mean_abs_bias_raw_or_cal = 0.019.",
+  "calibration_rpms": [21, 48, 78, 108],
+  "S_C_reference": 0.95,
+  "C_omega": 1.0,
+  "mean_abs_bias": 0.019,
+  "n_tracks_used": 136
+}

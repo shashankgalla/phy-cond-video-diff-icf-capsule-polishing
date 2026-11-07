@@ -1,0 +1,4 @@
+{
+  "conditioning_mode": "cross_attn",
+  "sc_encoding": "fourier"
+}

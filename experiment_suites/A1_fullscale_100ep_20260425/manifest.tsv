@@ -1,0 +1,7 @@
+gpu	experiment	seed	epochs	batch_size	grad_accum	lambda_temporal	lambda_dynamics	lambda_ratio	ratio_loss_mode	notes
+0	A1_both_100_strat_s42_gpu0	42	100	4	3	0.08	0.05	0.10	stratified	both dynamics and ratio
+0	A1_both_100_strat_s43_gpu0	43	100	4	3	0.08	0.05	0.10	stratified	both dynamics and ratio
+0	A1_both_100_strat_s44_gpu0	44	100	4	3	0.08	0.05	0.10	stratified	both dynamics and ratio
+1	A1_ratio_only_100_strat_s42_gpu1	42	100	4	3	0.08	0.00	0.10	stratified	ratio only
+1	A1_dyn_only_100_s42_gpu1	42	100	4	3	0.08	0.05	0.00	stratified	dynamics only
+1	A1_none_100_s42_gpu1	42	100	4	3	0.08	0.00	0.00	stratified	no dynamics or ratio
