@@ -1,80 +1,87 @@
-# PhysDiff-Polish (ICF polishing physics-conditioned video diffusion)
+# Physics-conditioned video diffusion for ICF capsule polishing
 
-Standalone artifact for **Stable Video Diffusion (SVD-xt) + LoRA + disentangled physics conditioning** trained on polishing videos. This folder was exported from the full research workspace: it omits exploratory code and keeps training, evaluation, queued experiment suites, frozen split CSVs, and released checkpoints under `final_trained_models/`.
-
-**Training extensions in this bundle:** `src/train.py` supports **`--temporal_subsample`** (frame stride), **`--slip_beta_a` / `--slip_beta_b`**, and **`--slip_cfg_dropout`** for the long-T R1 suite — see `r1_longT_experiments/README.md`.
+Training and evaluation code for *Physics-Conditioned Video Diffusion with Kinematic Priors for Fusion Capsule Polishing* (NeurIPS 2026): a Stable Video Diffusion (SVD-xt) backbone fine-tuned with LoRA and conditioned on scalar physics parameters (polishing speed and slip), with two kinematic losses supervising the generated motion.
 
 ## Layout
 
-| Path | Role |
+| Path | What's there |
 |------|------|
 | `src/` | `train.py`, `generate.py`, `model.py`, `dataset.py`, losses |
-| `scripts/ablations/` | Per-ablation wrappers + `run_expt.sh` pipeline |
-| `scripts/eval/` | Unified eval CLI (`cli/eval_model.py`, slip sweep, perceptual, …) |
-| `experiment_suites/` | Date-stamped **queue scripts** matching paper experiments + `split_data/` |
-| `final_trained_models/` | **`final/`** only (LoRA + `physics_mlp.pt` + configs; `best/` / samples removed to save space) |
-| `r1_longT_experiments/` | **Long-T (stride-10) chain** described in the paper supplement — `run_chain.sh` + per-stage logs |
-| `slip_analysis/method_b_centroid_tracking/` | **Tracking-specific eval** code + YAML configs |
+| `scripts/ablations/` | Per-ablation training wrappers + `run_expt.sh` |
+| `scripts/eval/` | Evaluation CLI: model eval, slip sweep, perceptual metrics |
+| `experiment_suites/` | Queue scripts for the paper's experiment runs, plus split CSVs |
+| `final_trained_models/` | Released checkpoints (LoRA weights + physics encoder) |
+| `r1_longT_experiments/` | Long-horizon (stride-10) training chain from the paper's supplement |
+| `slip_analysis/method_b_centroid_tracking/` | Tracking-based slip evaluation |
 
-## Environment
+## Setup
 
 ```bash
-cd physdiff_icf_polish_release
 python -m venv .venv && source .venv/bin/activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121  # adjust CUDA
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121  # pick your CUDA version
 pip install -r requirements.txt
-accelerate config  # or use bundled configs/accelerate_config*.yaml
+accelerate config  # or use configs/accelerate_config*.yaml
 ```
 
-Optional: mirror SVD weights locally at `models/stable-video-diffusion-img2vid-xt` (otherwise Hugging Face `stabilityai/stable-video-diffusion-img2vid-xt` is used).
+The SVD-xt base model is downloaded from Hugging Face (`stabilityai/stable-video-diffusion-img2vid-xt`) unless you mirror it locally at `models/stable-video-diffusion-img2vid-xt`.
 
 ## Data
 
-- **Real polishing:** place `metadata.csv` (and splits) under `data/`. Schema is documented in `data/README.txt` and `src/dataset.py`.
-- **Synthetic Q4:** see `data_synthetic_q4/README.txt` and `scripts/prepare_synthetic_q4_dataset.py`.
-- **Absolute paths in `experiment_suites/*/split_data`:** CSVs may still reference paths from the original machine. Rewrite `source_dir` with your root, or symlink your dataset at those paths — see `docs/DATA_LAYOUT.md`.
+Place your `metadata.csv` and split files under `data/` (schema in `data/README.txt` and `src/dataset.py`). For the synthetic regime, see `data_synthetic_q4/README.txt`. Split CSVs under `experiment_suites/*/split_data` use relative paths, resolved from wherever you point `METADATA_CSV`.
 
-## Train (single experiment)
+## Training
 
 ```bash
-# Full pipeline (splits → train → eval_videos → slip metrics), name becomes checkpoints/<NAME>/
-export METADATA_CSV="$PWD/data/metadata.csv"   # or fold-specific CSV
-bash scripts/run_expt.sh MY_EXPERIMENT --epochs 100 ...
+export METADATA_CSV="$PWD/data/metadata.csv"
+bash scripts/run_expt.sh MY_EXPERIMENT --epochs 100
 ```
 
-Shortcuts for textbook ablations (and effective-batch helpers):
+This runs the full pipeline (splits, train, eval, slip metrics) and writes to `checkpoints/MY_EXPERIMENT/`.
+
+Shortcuts for the paper's ablations:
 
 ```bash
 bash scripts/ablations/A1_both.sh
 bash scripts/ablations/A2_film.sh
-bash scripts/reproduce/A5_eff_bs8.sh   # 100 epochs; see scripts/reproduce/README.txt
 ```
 
-Long-T R1 chain (100 epochs, stride 10):
+Long-horizon (stride-10) training chain:
 
 ```bash
-bash r1_longT_experiments/run_chain.sh   # or run individual stage scripts
+bash r1_longT_experiments/run_chain.sh
 ```
 
-See **`docs/EXPERIMENTS.md`** for mapping every folder in `final_trained_models/` to suites or scripts.
+`docs/EXPERIMENTS.md` maps every folder in `final_trained_models/` to the script or suite that produced it.
 
-## Reproduce queued paper runs
+## Reproducing the paper's queued runs
 
-- **Full-scale A1 (100 ep, stratified ratio loss):** `experiment_suites/A1_fullscale_100ep_20260425/scripts/queue_gpu*.sh`
-- **Real LOSO RPM holdout:** `experiment_suites/A1_loso_100ep_20260426/scripts/queue_gpu*.sh`
-- **Synthetic Q4 LOSO:** `experiment_suites/synthetic_q4_loso_100ep_20260504/scripts/queue_gpu*.sh`
+- Full-scale ablations (100 epochs): `experiment_suites/A1_fullscale_100ep_20260425/scripts/queue_gpu*.sh`
+- Real leave-one-speed-out: `experiment_suites/A1_loso_100ep_20260426/scripts/queue_gpu*.sh`
+- Synthetic leave-one-speed-out: `experiment_suites/synthetic_q4_loso_100ep_20260504/scripts/queue_gpu*.sh`
 
-Set `CUDA_VISIBLE_DEVICES`, `ALLOW_EXISTING=1` if rerunning, and `PYTHON_BIN` if needed.
-
-## Checkpoints shipped here
-
-Everything under `final_trained_models/<run_id>/` corresponds to directories listed in `docs/EXPERIMENTS.md`. LoRA README files inside checkpoints may mention an old absolute base_model path on disk; inference still resolves the base model from `--pretrained_model` / HF.
-
-## YOLO weights (physics / slip evaluation)
-
-Evaluation scripts expect detector weights beside the tracking YAML (see `slip_analysis/method_b_centroid_tracking/models/README.txt`). This release does **not** ship `.pt` files (none were present in the source tree).
+Set `CUDA_VISIBLE_DEVICES` and `PYTHON_BIN` as needed; pass `ALLOW_EXISTING=1` to rerun into an existing output directory.
 
 ## Inference
 
-See `src/generate.py` and `scripts/eval/cli/eval_model.py` (with `--auto_profile` for long-horizon / `longT` checkpoints).
+```bash
+python src/generate.py --checkpoint final_trained_models/<run>/final --rpm 48 --slip 0.95 ...
+```
 
+See `scripts/eval/cli/eval_model.py` for batch evaluation (`--auto_profile` picks settings automatically for long-horizon checkpoints).
+
+Detector weights for slip/speed tracking aren't included; point evaluation at your own YOLO weights (see `slip_analysis/method_b_centroid_tracking/models/README.txt`).
+
+## Citation
+
+```bibtex
+@inproceedings{galla2026physcond,
+  title={Physics-Conditioned Video Diffusion with Kinematic Priors for Fusion Capsule Polishing},
+  author={Galla, Shashank and Hanchate, Abhishek and Biener, Monika and Bhandarkar, Suhas and Bukkapatnam, Satish},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026}
+}
+```
+
+## License
+
+MIT. See `LICENSE`.
