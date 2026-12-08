@@ -1,7 +1,7 @@
 """Image sequence (PNG folder) processor.
 
 Provides an interface-compatible sibling to VideoProcessor for pipelines that
-run on rendered frame folders (e.g. Blender simulations).
+run on rendered frame folders (e.g. Blender renders).
 """
 
 import re

@@ -42,7 +42,7 @@ class PhysicsMetrics:
         """
         Surface Roughness Monotonicity Score (SRMS):
         Fraction of consecutive frame pairs where roughness decreases.
-        Perfect polishing simulation = 1.0.
+        A sequence whose roughness decreases at every step = 1.0.
 
         Args:
             videos: list of [T, C, H, W] tensors
@@ -512,7 +512,7 @@ if __name__ == "__main__":
     rpms = [20, 30, 40, 50, 60, 70]
     videos = []
     for rpm in rpms:
-        # Simulate: higher RPM → more frame-to-frame change
+        # Random test data: higher RPM → more frame-to-frame change
         frames = [torch.randn(3, 64, 64) * 0.5 + 0.5]
         for t in range(24):
             noise_scale = rpm / 100.0
